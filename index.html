@@ -1,0 +1,1164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>NEXUS AI // v8.0 MASTER</title>
+  <style id="base-style">
+    :root {
+      --bg: #060913;
+      --bg-grad: radial-gradient(circle at top right, #121c38 0%, #060913 65%);
+      --glass: rgba(17, 25, 45, 0.84);
+      --border: rgba(0, 229, 255, 0.24);
+      --cyan: #00e5ff;
+      --violet: #8b5cf6;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --danger: #ff4757;
+      --wa: #25d366;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      background-image: var(--bg-grad);
+      color: var(--text);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    header {
+      background: rgba(10, 15, 30, 0.94);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pulse-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.85); }
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 1px;
+      color: var(--cyan);
+    }
+
+    .sub-status {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .hdr-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    button {
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      color: #fff;
+      border: none;
+      padding: 9px 13px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    button:active {
+      transform: scale(0.96);
+    }
+
+    button.ghost {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--text);
+    }
+
+    button.active-red {
+      background: var(--danger);
+    }
+
+    button.wa-btn {
+      background: var(--wa);
+      color: #041b0c;
+    }
+
+    input, select, textarea {
+      width: 100%;
+      background: rgba(15, 23, 42, 0.9);
+      color: var(--text);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 13px;
+      outline: none;
+    }
+
+    textarea {
+      font-family: monospace;
+      font-size: 12px;
+      resize: vertical;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--cyan);
+    }
+
+    main {
+      flex: 1;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .tab-view {
+      display: none;
+      height: 100%;
+      flex-direction: column;
+      overflow-y: auto;
+      padding: 12px;
+    }
+
+    .tab-view.active {
+      display: flex;
+    }
+
+    #tab-chat {
+      padding: 0;
+      overflow: hidden;
+    }
+
+    #chat-box {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg {
+      max-width: 86%;
+      padding: 10px 13px;
+      border-radius: 14px;
+      font-size: 13.5px;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      word-wrap: break-word;
+    }
+
+    .msg.ai {
+      align-self: flex-start;
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-bottom-left-radius: 4px;
+    }
+
+    .msg.user {
+      align-self: flex-end;
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.2), rgba(139, 92, 246, 0.28));
+      border: 1px solid rgba(139, 92, 246, 0.42);
+      border-bottom-right-radius: 4px;
+    }
+
+    .msg.err {
+      align-self: center;
+      background: rgba(255, 71, 87, 0.16);
+      border: 1px solid var(--danger);
+      color: #ffb3ba;
+      font-size: 12px;
+      text-align: center;
+    }
+
+    .msg-meta {
+      font-size: 10px;
+      opacity: 0.65;
+      margin-bottom: 4px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+    }
+
+    .action-card {
+      margin-top: 8px;
+      padding: 8px 10px;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--wa);
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chat-bar {
+      display: flex;
+      gap: 8px;
+      padding: 10px 12px;
+      background: rgba(10, 15, 30, 0.96);
+      border-top: 1px solid var(--border);
+    }
+
+    .sub-nav {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .sub-nav button {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .sub-nav button.active {
+      background: linear-gradient(135deg, var(--cyan), var(--violet));
+      border-color: transparent;
+    }
+
+    .sub-pane {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sub-pane.active {
+      display: flex;
+    }
+
+    .card {
+      background: var(--glass);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sec-head {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--cyan);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .row-btns {
+      display: flex;
+      gap: 8px;
+    }
+
+    .row-btns button {
+      flex: 1;
+    }
+
+    .player-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .player-wrap iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+
+    .lock-shield {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(6, 9, 19, 0.75);
+      backdrop-filter: blur(3px);
+      z-index: 5;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      color: var(--cyan);
+      font-weight: 700;
+    }
+
+    .lock-shield.active {
+      display: flex;
+    }
+
+    .list-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 250px;
+      overflow-y: auto;
+    }
+
+    .list-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      padding: 10px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      font-size: 13px;
+    }
+
+    nav {
+      display: flex;
+      background: rgba(10, 15, 30, 0.96);
+      border-top: 1px solid var(--border);
+      padding: 6px;
+      gap: 6px;
+    }
+
+    nav button {
+      flex: 1;
+      background: transparent;
+      color: var(--muted);
+      padding: 10px 4px;
+      font-size: 12px;
+    }
+
+    nav button.active {
+      background: rgba(0, 229, 255, 0.14);
+      color: var(--cyan);
+      border: 1px solid var(--border);
+    }
+
+    #toast {
+      position: fixed;
+      bottom: 70px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: var(--cyan);
+      color: #060913;
+      padding: 8px 16px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+      z-index: 99;
+    }
+
+    #toast.show {
+      opacity: 1;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand-wrap">
+      <div class="pulse-dot"></div>
+      <div>
+        <div class="brand" id="hdr-brand">JARVIS</div>
+        <div class="sub-status" id="hdr-sub">NEXUS v8.0 • READY</div>
+      </div>
+    </div>
+    <div class="hdr-btns">
+      <button class="ghost" id="btn-tts" onclick="toggleTTS()">TTS: OFF</button>
+      <button class="ghost" onclick="clearChat()">CLEAR</button>
+    </div>
+  </header>
+
+  <main>
+    <!-- CHAT TAB -->
+    <section id="tab-chat" class="tab-view active">
+      <div id="chat-box"></div>
+      <div class="chat-bar">
+        <button class="ghost" id="btn-mic" onclick="startVoice()">MIC</button>
+        <input type="text" id="chat-input" placeholder="Command ya message likho..." onkeydown="if(event.key==='Enter') sendMessage()" />
+        <button id="btn-send" onclick="sendMessage()">SEND</button>
+      </div>
+    </section>
+
+    <!-- MEDIA TAB -->
+    <section id="tab-media" class="tab-view">
+      <div class="sub-nav">
+        <button class="active" onclick="switchSubTab('yt', this)">YOUTUBE</button>
+        <button onclick="switchSubTab('songs', this)">SONGS</button>
+      </div>
+
+      <div id="media-yt" class="sub-pane active">
+        <div class="card">
+          <div class="player-wrap">
+            <div id="yt-lock-shield" class="lock-shield">TOUCH LOCKED</div>
+            <iframe id="yt-frame" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
+          </div>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="yt-query" placeholder="YouTube search ya video link..." onkeydown="if(event.key==='Enter') searchOrPlayYT()" />
+            <button onclick="searchOrPlayYT()">GO</button>
+          </div>
+          <button class="ghost" onclick="toggleLock('yt')">TOGGLE TOUCH LOCK</button>
+        </div>
+        <div id="yt-results" class="list-box"></div>
+      </div>
+
+      <div id="media-songs" class="sub-pane">
+        <div class="card" style="position:relative;">
+          <div id="song-lock-shield" class="lock-shield">TOUCH LOCKED</div>
+          <div id="song-title" style="font-size:12px; color:var(--cyan); font-weight:600;">No track playing</div>
+          <audio id="audio-player" controls style="width:100%;"></audio>
+          <div style="display:flex; gap:8px;">
+            <input type="text" id="song-query" placeholder="Song ya artist search karo..." onkeydown="if(event.key==='Enter') searchSongs()" />
+            <button onclick="searchSongs()">FIND</button>
+          </div>
+          <button class="ghost" onclick="toggleLock('song')">TOGGLE TOUCH LOCK</button>
+        </div>
+        <div id="song-results" class="list-box"></div>
+      </div>
+    </section>
+
+    <!-- VAULT TAB -->
+    <section id="tab-vault" class="tab-view">
+      <div class="card">
+        <div class="sec-head">Add WhatsApp Contact</div>
+        <div class="field">
+          <label>Name</label>
+          <input type="text" id="c-name" placeholder="e.g. Pawan" />
+        </div>
+        <div class="field">
+          <label>Phone Number (10 digits)</label>
+          <input type="tel" id="c-num" placeholder="e.g. 9876543210" />
+        </div>
+        <button onclick="addContact()">SAVE CONTACT</button>
+      </div>
+
+      <div class="sec-head" style="margin-top:12px; margin-bottom:6px;">Saved Contacts (<span id="contact-count">0</span>)</div>
+      <div id="contact-list" class="list-box"></div>
+
+      <div class="card" style="margin-top:12px;">
+        <div class="sec-head">Vault & Settings Backup</div>
+        <textarea id="backup-box" rows="2" placeholder="Backup code yahan dikhega ya restore ke liye paste karo..."></textarea>
+        <div class="row-btns">
+          <button class="ghost" onclick="exportBackup()">COPY BACKUP</button>
+          <button onclick="importBackup()">RESTORE</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- CFG TAB -->
+    <section id="tab-cfg" class="tab-view">
+      <div class="card">
+        <div class="sec-head">1. Identity & Engine</div>
+        <div class="field">
+          <label>AI Name</label>
+          <input type="text" id="cfg-ainame" />
+        </div>
+        <div class="field">
+          <label>Creator Name</label>
+          <input type="text" id="cfg-creator" />
+        </div>
+        <div class="field">
+          <label>Active AI Engine</label>
+          <select id="cfg-engine">
+            <option value="auto">Auto Smart (Groq + Gemini Backup)</option>
+            <option value="groq">Groq Only (Auto Latest Model)</option>
+            <option value="gemini">Google Gemini / Vertex (Auto Latest)</option>
+            <option value="openrouter">OpenRouter (Auto Free)</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
+        <div class="sec-head">2. Multi-API Key Vault</div>
+        <div class="field">
+          <label>Groq API Key (gsk_...)</label>
+          <input type="password" id="cfg-groq" placeholder="gsk_..." />
+        </div>
+        <div class="field">
+          <label>Gemini / Vertex API Key (AQ... ya AIza...)</label>
+          <input type="password" id="cfg-gemini" placeholder="AQ... or AIza..." />
+        </div>
+        <div class="field">
+          <label>OpenRouter API Key (Optional)</label>
+          <input type="password" id="cfg-openrouter" placeholder="sk-or-..." />
+        </div>
+        <div class="field">
+          <label>YouTube Data API Key (Optional)</label>
+          <input type="password" id="cfg-yt" placeholder="AIza..." />
+        </div>
+        <button onclick="saveConfig()">SAVE ALL SETTINGS</button>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
+        <div class="sec-head">3. Live Self-Upgrade (No GitHub Needed)</div>
+        <div class="field">
+          <label>Instant Patch / Feature Code</label>
+          <textarea id="patch-code" rows="4" placeholder="Naya feature patch yahan paste karo..."></textarea>
+        </div>
+        <div class="row-btns">
+          <button onclick="applyLivePatch()">APPLY PATCH</button>
+          <button class="ghost" onclick="resetLivePatch()">RESET PATCH</button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-top:12px;">
+        <div class="sec-head">4. 1-Tap GitHub Direct Sync (Optional)</div>
+        <div class="field">
+          <label>Repository (owner/repo)</label>
+          <input type="text" id="gh-repo" placeholder="mr210269-create/JARVIS-" />
+        </div>
+        <div class="field">
+          <label>GitHub Personal Access Token (ghp_...)</label>
+          <input type="password" id="gh-token" placeholder="ghp_..." />
+        </div>
+        <div class="field">
+          <label>Full HTML Update (Paste complete index.html here)</label>
+          <textarea id="gh-fullcode" rows="3" placeholder="Poora naya HTML yahan paste karke seedha live push karo..."></textarea>
+        </div>
+        <button onclick="pushToGitHub()">PUSH LIVE TO GITHUB</button>
+      </div>
+    </section>
+  </main>
+
+  <nav>
+    <button class="active" onclick="switchTab('chat', this)">CHAT</button>
+    <button onclick="switchTab('media', this)">MEDIA</button>
+    <button onclick="switchTab('vault', this)">VAULT</button>
+    <button onclick="switchTab('cfg', this)">CFG</button>
+  </nav>
+
+  <div id="toast">Saved!</div>
+
+  <script>
+    const DEFAULT_CFG = {
+      aiName: 'JARVIS',
+      creator: 'Arvind',
+      engine: 'auto',
+      groq: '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',
+      gemini: 'AQ.Ab8RN6I0rPNNnodUIy6sArOZ8VDhSt3BMEkXfLY1zz5l1eB0jw',
+      openrouter: '',
+      yt: '',
+      ghRepo: '',
+      ghToken: ''
+    };
+
+    let ttsEnabled = false;
+    let isSending = false;
+    const AUDIUS_HOST = "https://discoveryprovider.audius.co";
+
+    let saved = JSON.parse(localStorage.getItem('nexus_cfg_v8') || 'null');
+    let config = saved ? { ...DEFAULT_CFG, ...saved } : { ...DEFAULT_CFG };
+
+    if (!config.ghRepo) {
+      const host = window.location.hostname;
+      const pathParts = window.location.pathname.split('/').filter(Boolean);
+      if (host.endsWith('.github.io')) {
+        const owner = host.replace('.github.io', '');
+        const repo = pathParts[0] || host;
+        config.ghRepo = `${owner}/${repo}`;
+      }
+    }
+
+    let chatHistory = JSON.parse(localStorage.getItem('nexus_chat_v8') || '[]');
+    let contacts = JSON.parse(localStorage.getItem('nexus_contacts_v8') || '[]');
+
+    function showToast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2400);
+    }
+
+    function updateHeader(activeTag) {
+      document.getElementById('hdr-brand').textContent = config.aiName || 'JARVIS';
+      const engLabel = activeTag || config.engine.toUpperCase();
+      const hasPatch = localStorage.getItem('nexus_patch_v8') ? ' • PATCHED' : '';
+      document.getElementById('hdr-sub').textContent = `v8.0 • ${engLabel} • ${contacts.length} VAULT${hasPatch}`;
+    }
+
+    function switchTab(id, btn) {
+      document.querySelectorAll('.tab-view').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('nav button').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-' + id).classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+
+    function switchSubTab(id, btn) {
+      document.querySelectorAll('.sub-pane').forEach(el => el.classList.remove('active'));
+      document.querySelectorAll('.sub-nav button').forEach(el => el.classList.remove('active'));
+      document.getElementById('media-' + id).classList.add('active');
+      if (btn) btn.classList.add('active');
+    }
+
+    function toggleLock(type) {
+      const el = document.getElementById(type === 'yt' ? 'yt-lock-shield' : 'song-lock-shield');
+      el.classList.toggle('active');
+    }
+
+    function toggleTTS() {
+      ttsEnabled = !ttsEnabled;
+      const btn = document.getElementById('btn-tts');
+      btn.textContent = ttsEnabled ? 'TTS: ON' : 'TTS: OFF';
+      btn.classList.toggle('active-red', ttsEnabled);
+      if (!ttsEnabled && window.speechSynthesis) window.speechSynthesis.cancel();
+    }
+
+    function speakText(text) {
+      if (!ttsEnabled || !window.speechSynthesis) return;
+      window.speechSynthesis.cancel();
+      const clean = text.replace(/[*#`~_]/g, '');
+      const u = new SpeechSynthesisUtterance(clean);
+      u.lang = 'hi-IN';
+      window.speechSynthesis.speak(u);
+    }
+
+    function startVoice() {
+      const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!SR) return showToast('Browser mein mic support nahi hai');
+      const rec = new SR();
+      rec.lang = 'hi-IN';
+      const btn = document.getElementById('btn-mic');
+      btn.classList.add('active-red');
+      rec.onresult = (e) => {
+        document.getElementById('chat-input').value = e.results[0][0].transcript;
+        sendMessage();
+      };
+      rec.onend = () => btn.classList.remove('active-red');
+      rec.start();
+    }
+
+    function renderChat() {
+      const box = document.getElementById('chat-box');
+      box.innerHTML = '';
+      if (chatHistory.length === 0) {
+        appendMsgUI('ai', `System online, ${config.creator}. Dono API keys active hain—koi bhi command bhejo.`);
+      } else {
+        chatHistory.forEach(m => appendMsgUI(m.role, m.text, m.wa, m.modelTag));
+      }
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function appendMsgUI(role, text, waData = null, modelTag = '') {
+      const box = document.getElementById('chat-box');
+      const div = document.createElement('div');
+      div.className = 'msg ' + role;
+
+      const meta = document.createElement('div');
+      meta.className = 'msg-meta';
+      if (role === 'user') {
+        meta.textContent = (config.creator || 'YOU').toUpperCase();
+      } else if (role === 'err') {
+        meta.textContent = 'SYSTEM ERROR';
+      } else {
+        meta.textContent = `${(config.aiName || 'JARVIS').toUpperCase()}${modelTag ? ' • ' + modelTag : ''}`;
+      }
+      div.appendChild(meta);
+
+      const content = document.createElement('div');
+      content.textContent = text;
+      div.appendChild(content);
+
+      if (waData) {
+        const card = document.createElement('div');
+        card.className = 'action-card';
+        card.innerHTML = `<span>WhatsApp to <b>${waData.name}</b></span>`;
+        const aBtn = document.createElement('button');
+        aBtn.className = 'wa-btn';
+        aBtn.textContent = 'OPEN WA';
+        aBtn.onclick = () => window.open(`https://wa.me/${waData.num}?text=${encodeURIComponent(waData.msg)}`, '_blank');
+        card.appendChild(aBtn);
+        div.appendChild(card);
+      }
+
+      box.appendChild(div);
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function clearChat() {
+      chatHistory = [];
+      localStorage.removeItem('nexus_chat_v8');
+      renderChat();
+      showToast('Chat cleared');
+    }
+
+    async function sendMessage() {
+      if (isSending) return;
+      const input = document.getElementById('chat-input');
+      const sendBtn = document.getElementById('btn-send');
+      const text = input.value.trim();
+      if (!text) return;
+      input.value = '';
+
+      chatHistory.push({ role: 'user', text });
+      appendMsgUI('user', text);
+      localStorage.setItem('nexus_chat_v8', JSON.stringify(chatHistory.slice(-40)));
+
+      const waMatch = text.match(/^(?:whatsapp|wa|msg|message)\s+(\S+)\s+(.+)$/i);
+      if (waMatch) {
+        const target = waMatch[1].toLowerCase();
+        const msgBody = waMatch[2];
+        const found = contacts.find(c => c.name.toLowerCase().includes(target));
+        if (found) {
+          const reply = `Contact mil gaya: ${found.name}. Button dabao aur WhatsApp par bhejo.`;
+          const waData = { name: found.name, num: found.num, msg: msgBody };
+          chatHistory.push({ role: 'ai', text: reply, wa: waData, modelTag: 'VAULT' });
+          appendMsgUI('ai', reply, waData, 'VAULT');
+          speakText(reply);
+          localStorage.setItem('nexus_chat_v8', JSON.stringify(chatHistory.slice(-40)));
+          return;
+        }
+      }
+
+      isSending = true;
+      sendBtn.textContent = '...';
+      try {
+        const result = await callAI(text);
+        chatHistory.push({ role: 'ai', text: result.text, modelTag: result.tag });
+        appendMsgUI('ai', result.text, null, result.tag);
+        updateHeader(result.tag);
+        speakText(result.text);
+        localStorage.setItem('nexus_chat_v8', JSON.stringify(chatHistory.slice(-40)));
+      } catch (err) {
+        appendMsgUI('err', err.message || 'API call failed. CFG tab mein keys check karo.');
+      } finally {
+        isSending = false;
+        sendBtn.textContent = 'SEND';
+      }
+    }
+
+    function getRecentMessages(sysPrompt) {
+      const msgs = [{ role: 'system', content: sysPrompt }];
+      chatHistory.slice(-8).forEach(m => {
+        if (m.role === 'user' || m.role === 'ai') {
+          msgs.push({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text });
+        }
+      });
+      return msgs;
+    }
+
+    async function runGroq(sysPrompt) {
+      const key = (config.groq || '').trim();
+      if (!key) throw new Error('Groq API key missing hai!');
+
+      const mRes = await fetch('https://api.groq.com/openai/v1/models', {
+        headers: { 'Authorization': `Bearer ${key}` }
+      });
+      const mData = await mRes.json();
+      if (mData.error) throw new Error('Groq: ' + mData.error.message);
+
+      const allIds = (mData.data || [])
+        .map(x => x.id)
+        .filter(id => !/whisper|guard|tts|embed|vision|orpheus|playai|safeguard/i.test(id));
+
+      const preferred = allIds.filter(id => /llama-3\.3|llama-3\.1|llama3|qwen|gpt-oss|deepseek|mixtral|gemma/i.test(id));
+      const queue = [...new Set([...preferred, ...allIds])];
+      if (!queue.length) throw new Error('Groq key par koi active chat model nahi mila.');
+
+      let lastErr = 'Groq model error';
+      for (const modelId of queue.slice(0, 4)) {
+        const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
+          body: JSON.stringify({ model: modelId, messages: getRecentMessages(sysPrompt) })
+        });
+        const data = await res.json();
+        if (!data.error && data.choices?.[0]?.message?.content) {
+          return { text: data.choices[0].message.content, tag: 'GROQ' };
+        }
+        lastErr = data.error?.message || lastErr;
+      }
+      throw new Error('Groq: ' + lastErr);
+    }
+
+    async function runGemini(sysPrompt) {
+      const key = (config.gemini || '').trim();
+      if (!key) throw new Error('Gemini API key missing hai!');
+
+      const contents = chatHistory.slice(-8)
+        .filter(m => m.role === 'user' || m.role === 'ai')
+        .map(m => ({ role: m.role === 'user' ? 'user' : 'model', parts: [{ text: m.text }] }));
+
+      const payload = JSON.stringify({
+        systemInstruction: { parts: [{ text: sysPrompt }] },
+        contents
+      });
+
+      const endpoints = [];
+      const defaultModels = ['gemini-2.5-flash', 'gemini-2.5-flash-lite', 'gemini-2.0-flash'];
+
+      if (key.startsWith('AQ.')) {
+        defaultModels.forEach(m => endpoints.push(`https://aiplatform.googleapis.com/v1/publishers/google/models/${m}:generateContent?key=${encodeURIComponent(key)}`));
+        defaultModels.forEach(m => endpoints.push(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`));
+      } else {
+        try {
+          const listRes = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(key)}`);
+          const listData = await listRes.json();
+          const detected = (listData.models || [])
+            .filter(m => (m.supportedGenerationMethods || []).includes('generateContent'))
+            .map(m => m.name.replace(/^models\//, ''))
+            .filter(n => /gemini/i.test(n) && !/embedding|imagen|veo|aqa|tts|audio|vision|robotics/i.test(n));
+          [...new Set([...detected, ...defaultModels])].slice(0, 4).forEach(m => {
+            endpoints.push(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`);
+          });
+        } catch (e) {
+          defaultModels.forEach(m => endpoints.push(`https://generativelanguage.googleapis.com/v1beta/models/${m}:generateContent?key=${encodeURIComponent(key)}`));
+        }
+      }
+
+      let lastErr = 'Gemini call failed';
+      for (const url of endpoints) {
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: payload
+          });
+          const data = await res.json();
+          const replyText = data.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (!data.error && replyText) return { text: replyText, tag: 'GEMINI' };
+          if (data.error?.message) lastErr = data.error.message;
+        } catch (e) {
+          lastErr = e.message;
+        }
+      }
+      throw new Error('Gemini: ' + lastErr);
+    }
+
+    async function runOpenRouter(sysPrompt) {
+      const key = (config.openrouter || '').trim();
+      if (!key) throw new Error('OpenRouter API key missing hai!');
+      const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${key}` },
+        body: JSON.stringify({ model: 'openrouter/free', messages: getRecentMessages(sysPrompt) })
+      });
+      const data = await res.json();
+      if (data.error) throw new Error('OpenRouter: ' + data.error.message);
+      return { text: data.choices?.[0]?.message?.content || 'No response.', tag: 'OPENROUTER' };
+    }
+
+    async function callAI(prompt) {
+      const sysPrompt = `You are ${config.aiName}, a smart AI assistant created by ${config.creator}. Reply concisely, directly, and helpfully in the user's language.`;
+
+      if (config.engine === 'auto') {
+        try {
+          return await runGroq(sysPrompt);
+        } catch (groqErr) {
+          if ((config.gemini || '').trim()) {
+            try {
+              return await runGemini(sysPrompt);
+            } catch (gemErr) {
+              throw new Error(`${groqErr.message} | ${gemErr.message}`);
+            }
+          }
+          throw groqErr;
+        }
+      }
+
+      if (config.engine === 'groq') return await runGroq(sysPrompt);
+      if (config.engine === 'gemini') return await runGemini(sysPrompt);
+      if (config.engine === 'openrouter') return await runOpenRouter(sysPrompt);
+    }
+
+    // YouTube Media
+    async function searchOrPlayYT() {
+      const q = document.getElementById('yt-query').value.trim();
+      if (!q) return;
+
+      const idMatch = q.match(/(?:v=|youtu\.be\/|shorts\/)([a-zA-Z0-9_-]{11})/) || (q.length === 11 ? [null, q] : null);
+      if (idMatch) {
+        document.getElementById('yt-frame').src = `https://www.youtube.com/embed/${idMatch[1]}?autoplay=1`;
+        return;
+      }
+
+      const ytKey = (config.yt || (config.gemini?.startsWith('AIza') ? config.gemini : '')).trim();
+      if (!ytKey) {
+        showToast('Direct video link paste karo ya CFG mein YouTube API key daalo');
+        return;
+      }
+
+      try {
+        const res = await fetch(`https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&maxResults=8&q=${encodeURIComponent(q)}&key=${ytKey}`);
+        const data = await res.json();
+        const box = document.getElementById('yt-results');
+        box.innerHTML = '';
+        (data.items || []).forEach(item => {
+          const div = document.createElement('div');
+          div.className = 'list-item';
+          div.innerHTML = `<span>${item.snippet.title}</span>`;
+          const btn = document.createElement('button');
+          btn.textContent = 'PLAY';
+          btn.onclick = () => {
+            document.getElementById('yt-frame').src = `https://www.youtube.com/embed/${item.id.videoId}?autoplay=1`;
+          };
+          div.appendChild(btn);
+          box.appendChild(div);
+        });
+      } catch (e) {
+        showToast('YouTube search fail hua');
+      }
+    }
+
+    // Audius Songs
+    async function searchSongs() {
+      const q = document.getElementById('song-query').value.trim();
+      if (!q) return;
+      const box = document.getElementById('song-results');
+      box.innerHTML = '<div style="font-size:12px;color:var(--muted)">Searching...</div>';
+      try {
+        const res = await fetch(`${AUDIUS_HOST}/v1/tracks/search?query=${encodeURIComponent(q)}&app_name=NEXUS_AI`);
+        const data = await res.json();
+        box.innerHTML = '';
+        (data.data || []).slice(0, 10).forEach(track => {
+          const div = document.createElement('div');
+          div.className = 'list-item';
+          div.innerHTML = `<span><b>${track.title}</b><br><small style="color:var(--muted)">${track.user?.name || ''}</small></span>`;
+          const btn = document.createElement('button');
+          btn.textContent = 'PLAY';
+          btn.onclick = () => {
+            const audio = document.getElementById('audio-player');
+            audio.src = `${AUDIUS_HOST}/v1/tracks/${track.id}/stream?app_name=NEXUS_AI`;
+            audio.play();
+            document.getElementById('song-title').textContent = track.title;
+          };
+          div.appendChild(btn);
+          box.appendChild(div);
+        });
+      } catch (e) {
+        box.innerHTML = '<div style="font-size:12px;color:var(--danger)">Songs load nahi hue.</div>';
+      }
+    }
+
+    // Vault (Contacts) & Backup
+    function addContact() {
+      const name = document.getElementById('c-name').value.trim();
+      const rawNum = document.getElementById('c-num').value.replace(/\D/g, '');
+      if (!name || rawNum.length < 10) return showToast('Sahi naam aur 10-digit number daalo');
+      const finalNum = rawNum.length === 10 ? '91' + rawNum : rawNum;
+      contacts.push({ name, num: finalNum });
+      localStorage.setItem('nexus_contacts_v8', JSON.stringify(contacts));
+      document.getElementById('c-name').value = '';
+      document.getElementById('c-num').value = '';
+      renderContacts();
+      updateHeader();
+      showToast('Contact saved');
+    }
+
+    function deleteContact(idx) {
+      contacts.splice(idx, 1);
+      localStorage.setItem('nexus_contacts_v8', JSON.stringify(contacts));
+      renderContacts();
+      updateHeader();
+    }
+
+    function renderContacts() {
+      const box = document.getElementById('contact-list');
+      document.getElementById('contact-count').textContent = contacts.length;
+      box.innerHTML = '';
+      contacts.forEach((c, i) => {
+        const div = document.createElement('div');
+        div.className = 'list-item';
+        div.innerHTML = `<span><b>${c.name}</b><br><small style="color:var(--muted)">+${c.num}</small></span>`;
+        const actions = document.createElement('div');
+        actions.style.display = 'flex';
+        actions.style.gap = '6px';
+        const wa = document.createElement('button');
+        wa.className = 'wa-btn';
+        wa.textContent = 'WA';
+        wa.onclick = () => window.open(`https://wa.me/${c.num}`, '_blank');
+        const del = document.createElement('button');
+        del.className = 'active-red';
+        del.textContent = 'X';
+        del.onclick = () => deleteContact(i);
+        actions.appendChild(wa);
+        actions.appendChild(del);
+        div.appendChild(actions);
+        box.appendChild(div);
+      });
+    }
+
+    function exportBackup() {
+      const payload = JSON.stringify({ config, contacts });
+      const box = document.getElementById('backup-box');
+      box.value = payload;
+      box.select();
+      navigator.clipboard?.writeText(payload);
+      showToast('Backup copied!');
+    }
+
+    function importBackup() {
+      try {
+        const raw = document.getElementById('backup-box').value.trim();
+        if (!raw) return showToast('Backup code paste karo');
+        const parsed = JSON.parse(raw);
+        if (parsed.contacts) {
+          contacts = parsed.contacts;
+          localStorage.setItem('nexus_contacts_v8', JSON.stringify(contacts));
+          renderContacts();
+        }
+        if (parsed.config) {
+          config = { ...config, ...parsed.config };
+          localStorage.setItem('nexus_cfg_v8', JSON.stringify(config));
+          loadConfigUI();
+        }
+        updateHeader();
+        showToast('Backup restored!');
+      } catch (e) {
+        showToast('Invalid backup code');
+      }
+    }
+
+    // Self-Upgrade System
+    function applyLivePatch() {
+      const code = document.getElementById('patch-code').value.trim();
+      if (!code) return showToast('Patch code paste karo');
+      try {
+        new Function(code)();
+        localStorage.setItem('nexus_patch_v8', code);
+        updateHeader();
+        showToast('Upgrade applied & saved!');
+      } catch (e) {
+        showToast('Patch error: ' + e.message);
+      }
+    }
+
+    function resetLivePatch() {
+      localStorage.removeItem('nexus_patch_v8');
+      document.getElementById('patch-code').value = '';
+      showToast('Patch removed. Reloading...');
+      setTimeout(() => location.reload(), 800);
+    }
+
+    function runSavedPatch() {
+      const savedPatch = localStorage.getItem('nexus_patch_v8');
+      if (!savedPatch) return;
+      document.getElementById('patch-code').value = savedPatch;
+      try {
+        new Function(savedPatch)();
+      } catch (e) {
+        console.error('Saved patch failed:', e);
+      }
+    }
+
+    async function pushToGitHub() {
+      const repo = document.getElementById('gh-repo').value.trim();
+      const token = document.getElementById('gh-token').value.trim();
+      const fullCode = document.getElementById('gh-fullcode').value.trim();
+      if (!repo || !token || !fullCode) {
+        return showToast('Repo, GitHub Token aur Full HTML teeno bharo');
+      }
+
+      config.ghRepo = repo;
+      config.ghToken = token;
+      localStorage.setItem('nexus_cfg_v8', JSON.stringify(config));
+
+      try {
+        showToast('Pushing to GitHub...');
+        const apiUrl = `https://api.github.com/repos/${repo}/contents/index.html`;
+        const getRes = await fetch(apiUrl, {
+          headers: { 'Authorization': `Bearer ${token}`, 'Accept': 'application/vnd.github+json' }
+        });
+        const getData = await getRes.json();
+        const sha = getData.sha;
+
+        const base64Content = btoa(unescape(encodeURIComponent(fullCode)));
+        const putRes = await fetch(apiUrl, {
+          method: 'PUT',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Accept': 'application/vnd.github+json',
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({
+            message: 'Self-upgrade via JARVIS v8.0',
+            content: base64Content,
+            sha: sha
+          })
+        });
+
+        if (!putRes.ok) {
+          const errData = await putRes.json();
+          throw new Error(errData.message || 'GitHub push failed');
+        }
+        showToast('GitHub updated! 1 min mein live ho jayega.');
+      } catch (err) {
+        showToast('Error: ' + err.message);
+      }
+    }
+
+    function loadConfigUI() {
+      document.getElementById('cfg-ainame').value = config.aiName;
+      document.getElementById('cfg-creator').value = config.creator;
+      document.getElementById('cfg-engine').value = config.engine;
+      document.getElementById('cfg-groq').value = config.groq;
+      document.getElementById('cfg-gemini').value = config.gemini;
+      document.getElementById('cfg-openrouter').value = config.openrouter;
+      document.getElementById('cfg-yt').value = config.yt;
+      document.getElementById('gh-repo').value = config.ghRepo || '';
+      document.getElementById('gh-token').value = config.ghToken || '';
+    }
+
+    function saveConfig() {
+      config = {
+        aiName: document.getElementById('cfg-ainame').value.trim() || 'JARVIS',
+        creator: document.getElementById('cfg-creator').value.trim() || 'Arvind',
+        engine: document.getElementById('cfg-engine').value,
+        groq: document.getElementById('cfg-groq').value.trim(),
+        gemini: document.getElementById('cfg-gemini').value.trim(),
+        openrouter: document.getElementById('cfg-openrouter').value.trim(),
+        yt: document.getElementById('cfg-yt').value.trim(),
+        ghRepo: document.getElementById('gh-repo').value.trim(),
+        ghToken: document.getElementById('cfg-token')?.value.trim() || document.getElementById('gh-token').value.trim()
+      };
+      localStorage.setItem('nexus_cfg_v8', JSON.stringify(config));
+      updateHeader();
+      showToast('Settings saved!');
+    }
+
+    window.onload = () => {
+      loadConfigUI();
+      renderContacts();
+      renderChat();
+      runSavedPatch();
+      updateHeader();
+    };
+  </script>
+</body>
+</html>
